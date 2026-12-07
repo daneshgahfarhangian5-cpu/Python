@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پایی و جزیره‌های کد | بازی آموزشی سه‌بعدی پایتون</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{--ink:#1a1140;--glass:rgba(30,19,70,.92);--line:#5b48a8;--sun:#ffd166;--coral:#ff7b8a;--mint:#6fe3b4;--sky:#7fd0ff;--txt:#fff7ee;--mut:#cbbfee}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#221650 0%,#5a3a8c 36%,#d4638b 72%,#ffb47c 100%);color:var(--txt);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.7}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+code,.code{font-family:"Fira Code",Consolas,Menlo,monospace;direction:ltr;unicode-bidi:embed}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 0;pointer-events:none;z-index:5}
+.pill{pointer-events:auto;display:flex;align-items:center;gap:8px;background:rgba(30,19,70,.72);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:600;font-size:14px;backdrop-filter:blur(6px)}
+.pill button{background:none;border:0;font-size:18px;padding:2px 4px;min-width:32px;min-height:32px}
+.dock{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,760px);max-height:64vh;overflow:auto;background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));display:none;z-index:6}
+.dock.show{display:block}
+.screen{position:fixed;inset:0;display:none;overflow:auto;padding:16px;background:rgba(24,14,58,.5);backdrop-filter:blur(3px);z-index:8}
+.screen.show{display:flex}
+.card{margin:auto;width:min(100%,660px);background:var(--glass);border:1px solid var(--line);border-radius:26px;padding:22px}
+h1{margin:0 0 6px;font-size:clamp(30px,7vw,46px);font-weight:800;line-height:1.3}
+h2{margin:0 0 6px;font-size:20px}
+.sub{color:var(--mut);margin:0 0 14px}
+.codecard{background:#150e33;border:1px solid #4a3a8a;border-radius:16px;padding:12px 14px;margin:10px 0;font-size:15px;overflow-x:auto;text-align:left}
+.ln{white-space:pre;direction:ltr;min-height:1.7em}
+.ln.con{margin-top:6px;border-top:1px dashed #4a3a8a;padding-top:8px}
+.pr{color:var(--sun);margin-inline-end:8px}
+.codecard i{font-style:normal}
+.k{color:#ff8fa3}.s{color:#8ff0c4}.n{color:#ffd166}.f{color:#8fd3ff}
+.slot{display:inline-block;min-width:70px;padding:0 10px;border:2px dashed var(--sun);background:rgba(255,209,102,.12);color:var(--sun);border-radius:10px;font-family:inherit;font-size:inherit;text-align:center;min-height:30px}
+.slot.has{border-style:solid}
+.slot.good{border-color:var(--mint);background:rgba(111,227,180,.16);color:var(--mint)}
+.slot.bad{border-color:var(--coral);background:rgba(255,123,138,.16);color:var(--coral);animation:shake .4s}
+@keyframes shake{25%{transform:translateX(5px)}75%{transform:translateX(-5px)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{background:#2f2266;border:2px solid #5a47a8;border-radius:12px;padding:6px 14px;min-height:44px;font-family:"Fira Code",Consolas,monospace;font-size:15px}
+.chip.on{border-color:var(--sun);background:#4a3590}
+.chip:disabled{opacity:.5}
+.btn{background:var(--sun);color:var(--ink);border:0;border-radius:14px;padding:10px 20px;font-weight:800;min-height:46px;font-size:16px}
+.btn.ghost{background:transparent;color:var(--txt);border:2px solid var(--line);font-weight:600}
+.btn.sm{padding:6px 12px;min-height:38px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.big{width:100%;font-size:18px;min-height:54px;margin-top:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.between{justify-content:space-between}
+.mt{text-align:center;flex:1}
+.mt small{display:block;color:var(--mut)}
+.stars{color:var(--sun);font-size:22px;letter-spacing:2px}
+.dots{display:flex;gap:6px}
+.dot{width:26px;height:8px;border-radius:6px;background:#43357f}
+.dot.ok{background:var(--mint)}.dot.now{background:var(--sun)}
+.msg{min-height:1.7em;color:var(--sun);margin:4px 0}
+.out{margin:6px 0;padding:8px 12px;background:#0d0820;border-radius:12px;color:var(--mint);font-size:14px;text-align:left;white-space:pre-wrap;display:none}
+.out.show{display:block}
+.q{font-weight:600;margin:6px 0}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:14px 0;font-size:15px}
+dt{color:var(--mut)}dd{margin:0;font-weight:600}
+input#nm{width:100%;padding:11px 14px;border-radius:14px;border:2px solid var(--line);background:#150e33;color:var(--txt);font:inherit;margin-top:8px}
+a{color:var(--sky)}
+details{margin:8px 0;color:var(--mut)}summary{cursor:pointer;color:var(--txt)}
+ul.how{margin:8px 0;padding-inline-start:20px}
+.tip{background:rgba(127,208,255,.1);border:1px solid rgba(127,208,255,.35);border-radius:14px;padding:10px 14px;margin:8px 0;font-size:15px}
+.tip code{background:#150e33;border-radius:6px;padding:1px 6px}
+.vlist{display:flex;flex-wrap:wrap;gap:8px}
+.bar{height:8px;background:#43357f;border-radius:6px;overflow:hidden;flex:1;min-width:100px}
+.bar b{display:block;height:100%;background:var(--mint)}
+.hearts{font-size:18px;letter-spacing:2px}
+#modal{position:fixed;inset:0;background:rgba(10,5,30,.8);display:none;align-items:center;justify-content:center;padding:12px;z-index:20}
+#modal.show{display:flex}
+.mbox{width:min(100%,820px);background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:14px}
+.frame{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cert{text-align:center;border:3px double var(--sun);border-radius:20px;padding:18px 12px}
+.cert h1{font-size:clamp(26px,6vw,38px)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="دنیای سه‌بعدی بازی"></canvas>
+
+<div id="hud">
+  <div class="pill">🤖 پایی و جزیره‌های کد</div>
+  <div class="pill"><span id="xp">⭐ ۰</span><button data-a="snd" id="snd" aria-label="صدا">🔊</button><button data-a="about" aria-label="درباره بازی">ℹ️</button></div>
+</div>
+
+<section id="title" class="screen show">
+  <div class="card">
+    <h1>پایی و جزیره‌های کد</h1>
+    <p class="sub">بازی آموزشی سه‌بعدی یادگیری برنامه‌نویسی پایتون</p>
+    <div class="codecard"><div class="ln"><i class="f">print</i>(<i class="s">"سلام، پایتون!"</i>)</div></div>
+    <dl>
+      <dt>طراح بازی</dt><dd>مرضیه آقاعلی</dd>
+      <dt>درس</dt><dd>طراح سایت (پودمان ۱: مبانی برنامه‌نویسی پایتون)</dd>
+      <dt>موضوع</dt><dd>آموزش برنامه‌نویسی پایتون</dd>
+      <dt>پایه</dt><dd>یازدهم</dd>
+      <dt>قالب اثر</dt><dd>بازی تعاملی آموزشی سه‌بعدی</dd>
+      <dt>جشنواره</dt><dd>سیزدهمین جشنواره ملی تولید محتوای آموزشی و تربیتی (الکترونیکی) رشد</dd>
+      <dt>اجرا روی</dt><dd>رایانه، تبلت و تلفن همراه (بدون نیاز به ثبت‌نام)</dd>
+    </dl>
+    <p>پایی ربات کوچکی است که باید از ۱۳ جزیره‌ی کد بالا برود. در هر جزیره کد پایتون را کامل می‌کنی و می‌بینی نتیجه‌اش در دنیای سه‌بعدی اتفاق می‌افتد. هر جزیره یک تلویزیون دارد که ویدیوی تدریس همان مبحث را از کانال آپارات استاد مرضیه نشان می‌دهد.</p>
+    <details><summary>اهداف آموزشی</summary>
+      <ul class="how"><li>شناخت متغیر، انواع داده، عملگرها و ورودی/خروجی</li><li>کار با لیست، مجموعه، دیکشنری و تاپل</li><li>نوشتن شرط‌ها (if / elif / else) و حلقه‌ها (for / while)</li><li>تعریف و استفاده از تابع و توابع آماده‌ی پایتون</li><li>استفاده از ماژول‌های استاندارد و محلی (import و from ... import) و متدها</li><li>خواندن کد، پیش‌بینی خروجی و رفع خطای مفهومی</li></ul></details>
+    <details><summary>راهنمای بازی</summary>
+      <ul class="how"><li>جای خالی کد را با یکی از گزینه‌ها پر کن و «اجرا» را بزن.</li><li>جواب درست، ماجرای سه‌بعدی را راه می‌اندازد؛ جواب غلط یک قلب کم می‌کند.</li><li>با قلب‌های بیشتر، ستاره‌ی بیشتری می‌گیری. هر جزیره سه قلب دارد.</li><li>گیر کردی؟ دکمه‌ی ویدیو یا تلویزیون روی جزیره را بزن.</li></ul></details>
+    <input id="nm" maxlength="20" placeholder="نام قهرمان (اختیاری)" aria-label="نام قهرمان">
+    <button class="btn big" data-a="start">شروع ماجراجویی</button>
+    <p class="sub" style="margin:12px 0 0;font-size:14px">ویدیوهای تدریس کتاب: <a href="https://www.aparat.com/tarah_site" target="_blank" rel="noopener">aparat.com/tarah_site</a></p>
+  </div>
+</section>
+
+<section id="end" class="screen"><div class="card" id="endcard"></div></section>
+<div id="dock" class="dock"></div>
+
+<div id="modal"><div class="mbox">
+  <div class="row between"><b id="mt"></b><button class="btn ghost sm" data-a="vclose">بستن ✕</button></div>
+  <div class="frame"><iframe id="vf" title="ویدیوی آموزشی" allowfullscreen></iframe></div>
+  <div class="row" id="vtabs"></div>
+  <p class="sub" style="margin:4px 0;font-size:14px">اگر ویدیو در همین پنجره پخش نشد، دکمه‌ی زیر را بزن تا مستقیم در آپارات باز شود.</p>
+  <div class="row"><a id="vlink" class="btn" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener">▶ باز کردن در آپارات</a><a class="btn ghost" style="text-decoration:none;display:inline-flex;align-items:center" href="https://www.aparat.com/tarah_site" target="_blank" rel="noopener">همه‌ی ویدیوهای استاد مرضیه</a></div>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- محتوای آموزشی ---------- */
+const Q=(q,c,o,a,out)=>({q,c,o,a,out});
+const LEVELS=[
+{t:'جزیره‌ی متغیرها',topic:'متغیر و نوع داده',col:0x6fe3b4,
+ story:'بلورهای داده روی جزیره پخش شده‌اند. پایی باید نوع هر کدام را بشناسد.',
+ tip:'متغیر یک جعبه‌ی نام‌دار است: <code>age = 16</code>. انواع داده: <code>int</code> صحیح، <code>float</code> اعشاری، <code>str</code> رشته (داخل کوتیشن)، <code>bool</code> منطقی (True/False). با <code>type()</code> نوع را ببین.',
+ v:[['pbru7wc','متغیر، نوع داده و عملگرها']],
+ ch:[Q('پایی سن خودش را می‌خواهد ذخیره کند؛ یک عدد صحیح (int). جای خالی را پر کن.',['age = ___','print(type(age))'],['16','"16"','16.5'],0,"<class 'int'>"),
+ Q('اسم پایی یک رشته (str) است. کدام مقدار نوع str می‌سازد؟',['name = ___','print(type(name))'],['"Pi"','Pi','3.14'],0,"<class 'str'>"),
+ Q('خروجی این کد چیست؟',['x = 7.5','print(type(x))','>> ___'],["<class 'float'>","<class 'int'>","<class 'str'>"],0),
+ Q('باتری پایی سالم است. یک مقدار منطقی (bool) بنویس.',['battery_ok = ___','print(type(battery_ok))'],['True','"True"','true'],0,"<class 'bool'>")]},
+{t:'دروازه‌ی عملگرها و ورودی',topic:'نام‌گذاری، عملگرها، تبدیل نوع، input',col:0x7fd0ff,
+ story:'دروازه فقط برای کسی باز می‌شود که قواعد نام‌گذاری و عملگرها را بداند.',
+ tip:'نام متغیر با حرف یا _ شروع می‌شود و فاصله یا - ندارد. <code>+</code> روی رشته‌ها آن‌ها را می‌چسباند. <code>input()</code> همیشه رشته می‌دهد؛ با <code>int()</code> عدد کن. <code>//</code> خارج‌قسمت، <code>%</code> باقی‌مانده، <code>**</code> توان.',
+ v:[['hcxhrk0','نام‌گذاری، عملگر جمع، تبدیل نوع و input'],['pbru7wc','متغیر، نوع داده و عملگرها']],
+ ch:[Q('کدام نام برای یک متغیر مجاز است؟',['___ = 10'],['my_score','2score','my-score','my score'],0),
+ Q('خروجی چیست؟ دقت کن هر دو عدد داخل کوتیشن‌اند.',['a = "5"','b = "3"','print(a + b)','>> ___'],['53','8','خطا'],0),
+ Q('ورودی کاربر همیشه رشته است. برای جمع زدن باید چه کنیم؟ (کاربر ۴ وارد می‌کند)',['n = ___(input("عدد: "))','print(n + 1)'],['int','str','print'],0,'عدد: 4\n5'),
+ Q('خروجی چیست؟',['print(17 // 5, 17 % 5)','>> ___'],['3 2','3.4 2','2 3'],0)]},
+{t:'پل لیست‌ها',topic:'لیست',col:0xffd166,
+ story:'پل از تخته‌هایی ساخته می‌شود که هر کدام یک شماره‌ی خانه دارند.',
+ tip:'لیست با [ ] ساخته می‌شود. شماره‌ی خانه‌ها از ۰ شروع می‌شود و <code>-1</code> آخرین خانه است. <code>append</code> اضافه می‌کند و <code>len</code> تعداد را می‌دهد.',
+ v:[['lxqf981','لیست']],
+ ch:[Q('اولین خانه‌ی لیست شماره‌ی چند است؟ خروجی چیست؟',['bag = ["key", "map", "lamp"]','print(bag[0])','>> ___'],['key','map','["key"]'],0),
+ Q('یک وسیله به کوله‌پشتی اضافه کن.',['bag = ["key", "map"]','bag.___("lamp")','print(len(bag))'],['append','add','push'],0,'3'),
+ Q('خروجی چیست؟',['nums = [4, 8, 15, 16]','print(nums[-1])','>> ___'],['16','4','15'],0)]},
+{t:'دروازه‌ی تصمیم',topic:'if، else، elif و عملگرهای منطقی',col:0xff8a7a,
+ story:'دروازه هر بار یک شرط می‌پرسد. درست جواب بده تا باز شود.',
+ tip:'<code>if</code> شرط را می‌سنجد، <code>elif</code> شرط بعدی را و <code>else</code> بقیه‌ی حالت‌ها را. <code>and</code> یعنی هر دو درست، <code>or</code> یعنی دست‌کم یکی، <code>not</code> برعکس می‌کند. تورفتگی مهم است.',
+ v:[['zdrp3ti','if و عملگرهای منطقی'],['lis272m','if else'],['llev0pz','elif']],
+ ch:[Q('اگر انرژی بیشتر از ۵۰ بود پایی جلو برود. عملگر درست کدام است؟',['energy = 80','if energy ___ 50:','    print("برو جلو")'],['>','<','='],0,'برو جلو'),
+ Q('اگر سکه‌ها کم بود پیام دیگری چاپ شود. کلمه‌ی درست کدام است؟',['coins = 3','if coins >= 5:','    print("خرید")','___:','    print("کم است")'],['else','elif','else if'],0,'کم است'),
+ Q('پایی فقط وقتی کلید دارد و در باز است عبور کند؛ هر دو شرط باید درست باشند.',['key = True','door_open = False','if key ___ door_open:','    print("عبور")','else:','    print("بسته")'],['and','or','not'],0,'بسته'),
+ Q('نمره‌ی ۷۵ باید «B» چاپ کند. شرط دوم را کامل کن.',['score = 75','if score >= 90:','    print("A")','___ score >= 70:','    print("B")','else:','    print("C")'],['elif','else','elseif'],0,'B')]},
+{t:'جنگل حلقه‌ی for',topic:'for، range، break و continue',col:0xb9a0ff,
+ story:'درخت‌های جنگل را باید یکی‌یکی شمرد. حلقه این کار را برایت می‌کند.',
+ tip:'<code>range(3)</code> یعنی ۰ تا ۲ و <code>range(1, 6)</code> یعنی ۱ تا ۵. <code>break</code> حلقه را کامل می‌بندد، <code>continue</code> فقط همین دور را رد می‌کند.',
+ v:[['fkzc358','حلقه for'],['vty962i','کاربرد for و range'],['itjsoc8','range، break و continue']],
+ ch:[Q('خروجی چیست؟ (هر عدد در یک خط چاپ می‌شود)',['for i in range(3):','    print(i)','>> ___'],['0 1 2','1 2 3','0 1 2 3'],0),
+ Q('اعداد ۱ تا ۵ را چاپ کن. ورودی range چه باشد؟',['for i in range(___):','    print(i)'],['1, 6','1, 5','5'],0,'1\n2\n3\n4\n5'),
+ Q('با دیدن اولین عدد بزرگ‌تر از ۶، حلقه باید کاملاً متوقف شود.',['for n in [3, 8, 5, 9]:','    if n > 6:','        ___','    print(n)'],['break','continue','pass'],0,'3'),
+ Q('عدد ۳ را رد کن ولی حلقه ادامه پیدا کند.',['for n in range(1, 6):','    if n == 3:','        ___','    print(n)'],['continue','break','pass'],0,'1\n2\n4\n5')]},
+{t:'برج while',topic:'حلقه‌ی while',col:0x6fe3b4,
+ story:'برج تا وقتی شرط درست است بالا می‌رود. مراقب حلقه‌ی بی‌پایان باش.',
+ tip:'<code>while</code> تا وقتی شرط درست است تکرار می‌کند. باید چیزی را تغییر بدهی تا شرط روزی غلط شود، وگرنه حلقه بی‌پایان می‌شود. <code>n += 1</code> یعنی <code>n = n + 1</code>.',
+ v:[['mqt0b06','while']],
+ ch:[Q('خروجی چیست؟ (هر عدد در یک خط)',['n = 3','while n > 0:','    print(n)','    n = n - 1','>> ___'],['3 2 1','3 2 1 0','2 1 0'],0),
+ Q('برای اینکه حلقه بی‌پایان نشود، n در هر دور باید یکی زیاد شود.',['n = 0','while n < 3:','    print("جلو!")','    n ___ 1'],['+=','=','=='],0,'جلو!\nجلو!\nجلو!'),
+ Q('حلقه تا وقتی کاربر stop بنویسد ادامه دارد؛ بعد باید تمام شود.',['while True:','    cmd = input("دستور: ")','    if cmd == "stop":','        ___'],['break','continue','pass'],0,'دستور: go\nدستور: stop')]},
+{t:'دره‌ی مجموعه و دیکشنری',topic:'set و dictionary',col:0x7fd0ff,
+ story:'در این دره هر چیز یا یکتاست یا با یک کلید پیدا می‌شود.',
+ tip:'مجموعه (set) با { } ساخته می‌شود و عضو تکراری ندارد. دیکشنری جفت «کلید: مقدار» است: <code>d["name"]</code> مقدار را می‌دهد و <code>d["k"] = v</code> مورد تازه اضافه می‌کند.',
+ v:[['olv6832','set'],['gqh0n8r','dictionary (بخش ۱)'],['kua049x','دیکشنری (بخش ۲)']],
+ ch:[Q('مجموعه عضو تکراری ندارد. خروجی چیست؟',['s = {1, 2, 2, 3, 3}','print(len(s))','>> ___'],['3','5','2'],0),
+ Q('مقدار level پایی را بخوان. کلید را درست بنویس.',['hero = {"name": "Pi", "level": 7}','print(hero[___])'],['"level"','level','7'],0,'7'),
+ Q('کلید جدید power را به دیکشنری اضافه کن.',['hero = {"name": "Pi"}','hero["power"] ___ 100','print(hero)'],['=',':','=='],0,"{'name': 'Pi', 'power': 100}"),
+ Q('حلقه روی دیکشنری، کلیدها را می‌دهد. خروجی چیست؟ (هر کدام در یک خط)',['d = {"a": 1, "b": 2}','for k in d:','    print(k)','>> ___'],['a b','1 2','a:1 b:2'],0)]},
+{t:'غار تاپل',topic:'تاپل',col:0xffd166,
+ story:'مختصات غار گنج نباید هرگز تغییر کند. تاپل نگهبان آن است.',
+ tip:'تاپل با ( ) ساخته می‌شود و بعد از ساخته شدن قابل تغییر نیست. می‌شود آن را باز کرد: <code>x, y = pos</code>.',
+ v:[['cft598z','تاپل']],
+ ch:[Q('مختصات پایی نباید تغییر کند؛ یک تاپل بساز.',['pos = ___','print(type(pos))'],['(3, 5)','[3, 5]','{3, 5}'],0,"<class 'tuple'>"),
+ Q('تاپل بعد از ساخته شدن تغییر نمی‌کند. خروجی چیست؟',['pos = (3, 5)','pos[0] = 9','>> ___'],['TypeError (خطا)','(9, 5)','9'],0),
+ Q('مختصات را به دو متغیر باز کن.',['pos = (3, 5)','x, y = ___','print(x)'],['pos','x','[pos]'],0,'3')]},
+{t:'کارگاه توابع',topic:'تابع، پارامتر، آرگومان و return',col:0xff8a7a,
+ story:'کارگاه ماشین‌هایی دارد که یک بار ساخته می‌شوند و هر بار صدا زده می‌شوند.',
+ tip:'<code>def</code> تابع می‌سازد، پارامتر ورودی است و <code>return</code> مقدار را بیرون می‌دهد. پارامتر می‌تواند مقدار پیش‌فرض داشته باشد و آرگومان را می‌شود با نام فرستاد: <code>f(age=16)</code>.',
+ v:[['jjn49yv','تابع، آرگومان و پارامتر'],['eoevk5d','آرگومان کلیدی و مقدار پیش‌فرض'],['otsx656','مقدار بازگشتی تابع'],['bdj8b95','حلقه در تابع']],
+ ch:[Q('تابع greet را تعریف کن.',['___ greet(name):','    print("سلام", name)','greet("Pi")'],['def','function','fun'],0,'سلام Pi'),
+ Q('تابع باید حاصل را برگرداند.',['def double(x):','    ___ x * 2','print(double(4))'],['return','print','give'],0,'8'),
+ Q('اگر توان داده نشد، مربع حساب شود. مقدار پیش‌فرض چیست؟',['def power(base, exp=___):','    return base ** exp','print(power(5))'],['2','3','0'],0,'25'),
+ Q('آرگومان‌ها را با نام فرستاده‌ایم. خروجی چیست؟',['def info(name, age):','    print(name, age)','info(age=16, name="Pi")','>> ___'],['Pi 16','16 Pi','خطا'],0)]},
+{t:'کتابخانه‌ی توابع آماده',topic:'توابع داخلی پایتون',col:0xb9a0ff,
+ story:'کتابخانه پر از ابزارهایی است که لازم نیست از اول بسازی.',
+ tip:'پایتون توابع آماده دارد: <code>max</code>، <code>min</code>، <code>sum</code>، <code>sorted</code>، <code>len</code>، <code>round</code> و <code>abs</code>.',
+ v:[['krc5t70','توابع داخلی پایتون']],
+ ch:[Q('خروجی چیست؟',['print(max(4, 9, 2))','>> ___'],['9','2','4'],0),
+ Q('خروجی چیست؟',['print(sum([1, 2, 3, 4]))','>> ___'],['10','4','1234'],0),
+ Q('لیست را مرتب‌شده چاپ کن، بدون اینکه لیست اصلی عوض شود.',['nums = [5, 1, 4]','print(___(nums))'],['sorted','arrange','sortlist'],0,'[1, 4, 5]'),
+ Q('خروجی چیست؟',['print(round(3.7), abs(-5))','>> ___'],['4 5','3 -5','3.7 5'],0)]},
+{t:'بندر ماژول‌ها',topic:'ماژول استاندارد، from ... import و ماژول محلی',col:0x7fd0ff,
+ story:'کشتی‌های بندر از جزیره‌های دیگر ابزار می‌آورند. ماژول یعنی جعبه‌ی ابزار آماده.',
+ tip:'ماژول فایلی از کد آماده است. <code>import math</code> کل ماژول را می‌آورد و با <code>math.sqrt(9)</code> از آن استفاده می‌کنی. <code>from math import sqrt</code> فقط تابع لازم را می‌آورد و بدون اسم ماژول صدایش می‌زنی. ماژول محلی یک فایل .py است که خودت نوشته‌ای و با <code>import</code> می‌خوانی‌اش.',
+ v:[['itr342x','ماژول استاندارد و وارد کردن کل ماژول'],['bqbg8r3','وارد کردن توابع مورد نیاز با from ... import'],['unnc376','ماژول محلی']],
+ ch:[Q('ماژول math را کامل وارد کن تا بتوانی از sqrt آن استفاده کنی.',['___ math','print(math.sqrt(16))'],['import','include','using'],0,'4.0'),
+ Q('تابع sqrt را از ماژول math بیاور تا بدون اسم ماژول صدایش بزنیم.',['from math ___ sqrt','print(sqrt(25))'],['import','include','get'],0,'5.0'),
+ Q('خروجی چیست؟',['import math','print(math.pow(2, 3))','>> ___'],['8.0','6.0','5.0'],0),
+ Q('فایل tools.py کنار برنامه‌ی ما است و تابع hello دارد. برای استفاده از آن چه بنویسیم؟',['___ tools','tools.hello()'],['import','open','run'],0)]},
+{t:'کارگاه متدها',topic:'متد',col:0xffd166,
+ story:'هر شیء ابزار مخصوص خودش را دارد. با نقطه صدایش می‌زنی.',
+ tip:'متد تابعی است که به یک شیء چسبیده و با نقطه صدا زده می‌شود: <code>name.upper()</code> یا <code>nums.append(5)</code>. متد روی داده‌ی همان شیء کار می‌کند.',
+ v:[['qgdao0k','متد']],
+ ch:[Q('خروجی چیست؟',['name = "pi"','print(name.upper())','>> ___'],['PI','pi','Pi'],0),
+ Q('عدد ۹ را قبل از اولین عضو لیست اضافه کن.',['nums = [3, 1, 2]','nums.___(0, 9)','print(nums)'],['insert','append','add'],0,'[9, 3, 1, 2]'),
+ Q('خروجی چیست؟',['text = "a-b-c"','print(text.split("-"))','>> ___'],["['a', 'b', 'c']","['a-b-c']","abc"],0),
+ Q('آخرین عضو لیست را بردار و از لیست حذف کن.',['stack = [1, 2, 3]','x = stack.___()','print(x)'],['pop','remove','delete'],0,'3')]},
+{t:'قله‌ی بازی‌ساز',topic:'مرور و ساخت بازی',col:0xffd166,
+ story:'قله‌ی آخر. هر چه یاد گرفتی را کنار هم بگذار و بازی‌ساز شو.',
+ tip:'در ساخت بازی، متغیر امتیاز، حلقه‌ی تکرار، شرط برد و باخت و تابع‌ها کنار هم کار می‌کنند. ویدیوهای ساخت بازی را هم ببین.',
+ v:[['zai60o9','توضیحات ایجاد بازی'],['pxfechy','ایجاد بازی']],
+ ch:[Q('بازی حدس عدد: اگر حدس درست بود پیام برد چاپ شود.',['secret = 7','guess = int(input("حدس: "))','___ guess == secret:','    print("برنده شدی!")'],['if','while','for'],0,'حدس: 7\nبرنده شدی!'),
+ Q('امتیاز پایی در دیکشنری ۵ واحد بیشتر شود.',['scores = {"Pi": 10}','scores["Pi"] ___ 5','print(scores["Pi"])'],['+=','=+','++'],0,'15'),
+ Q('مجموع سکه‌ها را حساب می‌کنیم. خروجی چیست؟',['coins = [2, 5, 8]','total = 0','for c in coins:','    total += c','print(total)','>> ___'],['15','8','0'],0),
+ Q('تابع بگوید آیا سن حداقل ۱۸ است.',['def is_adult(age):','    return age ___ 18','print(is_adult(20))'],['>=','<','='],0,'True')]}
+];
+const KINDS=['gems','gate','bridge'];
+const VID=id=>'https://www.aparat.com/video/video/embed/videohash/'+id+'/vt/frame';
+
+/* ---------- صدا ---------- */
+let AC=null,MUTE=false;
+function tone(f,d=.12,type='sine',v=.07,delay=0){if(MUTE)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const SFX={click:()=>tone(520,.07,'triangle'),ok:()=>[523,659,784,1046].forEach((f,k)=>tone(f,.16,'triangle',.07,k*.09)),bad:()=>{tone(180,.25,'sawtooth',.06);tone(140,.3,'sawtooth',.06,.12)},gem:k=>tone(700+k*140,.14,'sine',.08),win:()=>[523,659,784,1046,1318].forEach((f,k)=>tone(f,.25,'triangle',.08,k*.12))};
+
+/* ---------- دنیای سه‌بعدی ---------- */
+const stage=(()=>{
+if(!window.THREE){return{focus(){},robotTo(){return wait(300)},enter(){return wait(300)},leave(){},setProps(){},success(){return wait(900)},fail(){return wait(400)},done(){},applyView(){},onPick:null}}
+const canvas=$('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(48,1,.1,300);
+scene.add(new THREE.HemisphereLight(0xffe2cf,0x3a2a6a,1.0));
+const sun=new THREE.DirectionalLight(0xfff0d8,.95);sun.position.set(8,14,8);scene.add(sun);
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,flatShading:true,roughness:.8},o));
+const box=(w,h,d,m)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+const ez=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+const tw=[];
+const tween=(ms,fn)=>new Promise(res=>tw.push({t0:performance.now(),ms,fn,res}));
+
+function labelTex(txt,col){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#' + col.toString(16).padStart(6,'0');x.beginPath();x.arc(64,64,58,0,7);x.fill();x.lineWidth=6;x.strokeStyle='#1a1140';x.stroke();x.fillStyle='#1a1140';x.font='bold 70px Vazirmatn,Tahoma,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,64,70);return new THREE.CanvasTexture(c)}
+function tvTex(){const c=document.createElement('canvas');c.width=256;c.height=160;const x=c.getContext('2d');x.fillStyle='#1a1140';x.fillRect(0,0,256,160);x.strokeStyle='#ffd166';x.lineWidth=8;x.strokeRect(4,4,248,152);x.fillStyle='#ffd166';x.beginPath();x.moveTo(104,40);x.lineTo(104,100);x.lineTo(154,70);x.fill();x.fillStyle='#fff7ee';x.font='bold 30px Vazirmatn,Tahoma,sans-serif';x.textAlign='center';x.fillText('ویدیوی استاد',128,138);return new THREE.CanvasTexture(c)}
+const tvT=tvTex();
+
+const islands=[],stones=[],pickables=[];
+function rnd(s){const x=Math.sin(s*127.1)*43758.5;return x-Math.floor(x)}
+function makeIsland(i){
+  const g=new THREE.Group(),col=LEVELS[i].col;
+  const top=new THREE.Mesh(new THREE.CylinderGeometry(3.5,3.2,.7,9),M(col));top.position.y=-.35;g.add(top);
+  const rock=new THREE.Mesh(new THREE.ConeGeometry(3.2,4.4,9),M(0x5a4a86));rock.rotation.x=Math.PI;rock.position.y=-2.9;g.add(rock);
+  for(let k=0;k<3;k++){const a=rnd(i*7+k)*6.28,r=2.5+rnd(i*3+k)*.5;const t=new THREE.Group();const tr=new THREE.Mesh(new THREE.CylinderGeometry(.08,.1,.5,5),M(0x7a4f3a));tr.position.y=.25;const lf=new THREE.Mesh(new THREE.ConeGeometry(.42,.9,6),M(0x2fae7c));lf.position.y=.85;t.add(tr,lf);t.position.set(Math.cos(a)*r,0,Math.sin(a)*r);t.scale.setScalar(.8+rnd(i+k)*.5);g.add(t)}
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(3.55,.07,6,48),new THREE.MeshBasicMaterial({color:0xffd166}));ring.rotation.x=Math.PI/2;ring.position.y=.02;ring.visible=false;g.add(ring);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:labelTex(fa(i+1),col),transparent:true}));sp.scale.set(1.5,1.5,1);sp.position.y=4.1;g.add(sp);
+  const tv=new THREE.Group();const post=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1,5),M(0x2a1f55));post.position.y=.5;
+  const scr=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.94),new THREE.MeshBasicMaterial({map:tvT}));scr.position.y=1.5;
+  const fr=box(1.62,1.06,.08,M(0x2a1f55));fr.position.set(0,1.5,-.05);tv.add(post,fr,scr);tv.position.set(-2.2,0,1.2);tv.rotation.y=.4;g.add(tv);
+  scr.userData={kind:'tv',i};top.userData={kind:'island',i};pickables.push(scr,top);
+  g.userData={top,ring,col,sp};return g}
+LEVELS.forEach((L,i)=>{const g=makeIsland(i);g.position.set(Math.sin(i*.85)*5.5,i*1.1,-i*12);scene.add(g);islands.push(g)});
+for(let i=0;i<LEVELS.length-1;i++){const a=islands[i].position,b=islands[i+1].position,arr=[];for(let k=1;k<=5;k++){const t=k/6;const m=new THREE.Mesh(new THREE.SphereGeometry(.17,8,6),new THREE.MeshBasicMaterial({color:0x7a6fb0}));m.position.set(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t+.3,a.z+(b.z-a.z)*t);scene.add(m);arr.push(m)}stones.push(arr)}
+const clouds=[];for(let k=0;k<16;k++){const c=new THREE.Group();for(let j=0;j<3;j++){const s=new THREE.Mesh(new THREE.IcosahedronGeometry(1+rnd(k+j)*.8,0),M(0xfff0f5,{transparent:true,opacity:.85}));s.position.set(j*1.3,rnd(k*2+j)*.4,0);c.add(s)}c.position.set(-30+rnd(k)*60,-6+rnd(k+9)*16+k*.5,-110+rnd(k+4)*125);c.scale.setScalar(1+rnd(k+2));scene.add(c);clouds.push(c)}
+const sg=new THREE.BufferGeometry(),sp=[];for(let k=0;k<260;k++)sp.push(-70+rnd(k)*140,15+rnd(k+5)*60,-150+rnd(k+8)*100);sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xfff2c8,size:.5,sizeAttenuation:true})));
+
+/* ربات پایی */
+const robot=new THREE.Group(),inner=new THREE.Group();robot.add(inner);
+const W=M(0xfdfbff,{roughness:.45}),DK=M(0x2a1f55),AC1=M(0x4fc3f7),GLOW=new THREE.MeshBasicMaterial({color:0x7fffe0}),BULB=new THREE.MeshBasicMaterial({color:0xffd166});
+const body=box(1,.9,.8,W);body.position.y=.95;
+const head=new THREE.Group();head.position.y=1.9;const hb=box(1.15,.8,.95,W);const vis=box(.95,.46,.06,DK);vis.position.z=.49;const e1=box(.17,.17,.05,GLOW),e2=e1.clone();e1.position.set(-.2,0,.53);e2.position.set(.2,0,.53);head.add(hb,vis,e1,e2);
+const an=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.45,5),DK);an.position.y=.6;const bulb=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),BULB);bulb.position.y=.88;head.add(an,bulb);
+const cv=document.createElement('canvas');cv.width=cv.height=64;const cx=cv.getContext('2d');cx.fillStyle='#4fc3f7';cx.fillRect(0,0,64,64);cx.fillStyle='#1a1140';cx.font='bold 54px serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('π',32,36);
+const badge=new THREE.Mesh(new THREE.PlaneGeometry(.42,.42),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)}));badge.position.set(0,.98,.41);
+const armL=box(.22,.7,.26,AC1),armR=armL.clone();armL.position.set(-.68,1,0);armR.position.set(.68,1,0);
+const legL=box(.3,.5,.34,DK),legR=legL.clone();legL.position.set(-.24,.28,0);legR.position.set(.24,.28,0);
+inner.add(body,head,badge,armL,armR,legL,legR);
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(.7,16),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.25}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.03;robot.add(shadow);
+scene.add(robot);
+let cur=0,mode='map',focusI=0,props=null;
+robot.position.copy(islands[0].position);robot.rotation.y=.35;
+
+function setLocked(i,l){const t=islands[i].userData.top;t.material.color.setHex(l?0x7b7596:islands[i].userData.col)}
+LEVELS.forEach((_,i)=>setLocked(i,i>0));
+
+const look=new THREE.Vector3();let goal={pos:new THREE.Vector3(),look:new THREE.Vector3()};
+function dirTo(i){const a=islands[i].position;if(i>=islands.length-1)return new THREE.Vector3(0,0,-1);const b=islands[i+1].position;return new THREE.Vector3(b.x-a.x,0,b.z-a.z).normalize()}
+function camFor(i,m){const p=islands[i].position,asp=innerWidth/innerHeight,t=Math.tan(camera.fov*Math.PI/360);let d=THREE.MathUtils.clamp(4.4/(t*asp),9,17);if(m==='map')d*=1.3;return{pos:p.clone().add(new THREE.Vector3(0,d*.72,d*.69)),look:p.clone().add(new THREE.Vector3(0,m==='map'?0:.6,m==='map'?-5:-1.2))}}
+function focus(i,m){focusI=i;mode=m;goal=camFor(i,m)}
+function applyView(){const dk=document.querySelector('.dock.show'),off=dk?Math.min(dk.offsetHeight*.5,innerHeight*.32):0;camera.setViewOffset(innerWidth,innerHeight,0,off,innerWidth,innerHeight);camera.updateProjectionMatrix()}
+function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;applyView();goal=camFor(focusI,mode)}
+addEventListener('resize',resize);resize();
+goal=camFor(0,'map');camera.position.copy(goal.pos);look.copy(goal.look);
+new ResizeObserver(applyView).observe($('dock'));
+
+function hop(to,ms,arc=.8){const from=robot.position.clone();const dx=to.x-from.x,dz=to.z-from.z;if(Math.hypot(dx,dz)>.05)robot.rotation.y=Math.atan2(dx,dz);return tween(ms,u=>{const e=ez(u);robot.position.set(from.x+dx*e,from.y+(to.y-from.y)*e+Math.sin(Math.PI*u)*arc,from.z+dz*e)})}
+function walk(to,ms){const from=robot.position.clone();const dx=to.x-from.x,dz=to.z-from.z;robot.rotation.y=Math.atan2(dx,dz);return tween(ms,u=>{robot.position.set(from.x+dx*u,from.y,from.z+dz*u);robot.position.y=from.y+Math.abs(Math.sin(u*Math.PI*6))*.15})}
+async function robotTo(i){if(cur===i)return;const to=islands[i].position.clone();const far=to.distanceTo(robot.position);cur=i;await hop(to,Math.min(1300,500+far*30),Math.min(5,1+far*.2))}
+const parts=[];
+function burst(pos,col,n=14){for(let k=0;k<n;k++){const m=new THREE.Mesh(new THREE.TetrahedronGeometry(.12),new THREE.MeshBasicMaterial({color:Array.isArray(col)?col[k%col.length]:col}));m.position.copy(pos);scene.add(m);parts.push({m,v:new THREE.Vector3((Math.random()-.5)*5,Math.random()*5+1,(Math.random()-.5)*5),life:1})}}
+function clearProps(){if(props){scene.remove(props.g);props=null}}
+const gemGeo=new THREE.OctahedronGeometry(.4);
+function setProps(i,kind){
+  clearProps();const g=new THREE.Group();g.position.copy(islands[i].position);scene.add(g);const d=dirTo(i),p=new THREE.Vector3(-d.z,0,d.x),items=[];
+  if(kind==='gems'){const n=3;for(let k=0;k<n;k++){const a=(k-(n-1)/2)*.9,dx=d.x*Math.cos(a)+d.z*Math.sin(a),dz=-d.x*Math.sin(a)+d.z*Math.cos(a);const m=new THREE.Mesh(gemGeo,M(0x6b5f95,{emissive:0x000000}));m.position.set(dx*2.4,1.2,dz*2.4);g.add(m);items.push(m)}}
+  if(kind==='gate'){const c=d.clone().multiplyScalar(2.5);const pm=M(0x8d7bd8);[-1,1].forEach(s=>{const pl=box(.34,2.5,.34,pm);pl.position.set(c.x+p.x*1.15*s,1.25,c.z+p.z*1.15*s);g.add(pl)});const lt=box(2.9,.3,.34,pm);lt.position.set(c.x,2.55,c.z);lt.rotation.y=Math.atan2(d.x,d.z)+Math.PI/2;g.add(lt);
+    const bm=new THREE.MeshBasicMaterial({color:0xff5470,transparent:true,opacity:.5,side:THREE.DoubleSide});const br=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.3),bm);br.position.set(c.x,1.2,c.z);br.rotation.y=Math.atan2(d.x,d.z);g.add(br);items.push(br)}
+  if(kind==='bridge'){for(let k=0;k<5;k++){const pl=box(1.7,.16,.75,M(0xb98cff,{transparent:true,opacity:.28}));const r=3.9+k*.95;pl.position.set(d.x*r,-.12,d.z*r);pl.rotation.y=Math.atan2(d.x,d.z);g.add(pl);items.push(pl)}}
+  props={g,kind,d,items,i}}
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+async function success(){
+  if(!props)return;const{kind,d,items,g,i}=props,C=islands[i].position.clone();
+  if(kind==='gems'){for(let k=0;k<items.length;k++){const m=items[k],wp=m.position.clone().add(g.position);const tgt=C.clone().lerp(wp,.78);tgt.y=C.y;await hop(tgt,420,.6);m.material.color.setHex(0xffd166);m.material.emissive.setHex(0xffb000);burst(wp,0xffd166);SFX.gem(k);await tween(260,u=>{m.scale.setScalar(1+u*1.5);m.position.y=1.2+u*1.2;m.material.opacity=1-u;m.material.transparent=true});m.visible=false}await hop(C,420,.5)}
+  if(kind==='gate'){const br=items[0];br.material.color.setHex(0x6fe3b4);SFX.gem(1);await tween(500,u=>br.material.opacity=.5*(1-u));br.visible=false;await walk(C.clone().add(d.clone().multiplyScalar(3.4)),900);burst(robot.position.clone().setY(robot.position.y+1),[0x6fe3b4,0xffd166]);await walk(C,900)}
+  if(kind==='bridge'){for(let k=0;k<items.length;k++){const pl=items[k];pl.material.color.setHex(0xffc27a);pl.material.opacity=1;SFX.gem(k);await tween(160,u=>{pl.position.y=-.12+(1-u)*1.3})}await walk(C.clone().add(d.clone().multiplyScalar(8)),1400);await walk(C,1200)}
+  SFX.ok();burst(robot.position.clone().setY(robot.position.y+1.5),[0xffd166,0xff7b8a,0x6fe3b4,0x7fd0ff],26);
+  const y0=robot.position.y,r0=robot.rotation.y;await tween(700,u=>{robot.position.y=y0+Math.sin(Math.PI*u)*1.4;robot.rotation.y=r0+u*Math.PI*2});robot.rotation.y=.35}
+async function fail(){bulb.material.color.setHex(0xff5470);if(props)props.items.forEach(m=>{if(m.material.emissive)m.material.emissive.setHex(0x550000)});await tween(520,u=>{inner.rotation.z=Math.sin(u*Math.PI*7)*.25*(1-u)});inner.rotation.z=0;bulb.material.color.setHex(0xffd166);if(props)props.items.forEach(m=>{if(m.material.emissive)m.material.emissive.setHex(0x000000)})}
+async function enter(i){focus(i,'level');await robotTo(i);robot.rotation.y=.35}
+function leave(){clearProps();focus(cur,'map')}
+function done(i){islands[i].userData.ring.visible=true;if(stones[i])stones[i].forEach(m=>m.material.color.setHex(0xffd166));if(i+1<islands.length)setLocked(i+1,false)}
+
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();
+canvas.addEventListener('pointerdown',e=>{ptr.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ptr,camera);const h=ray.intersectObjects(pickables,false)[0];if(h&&api.onPick)api.onPick(h.object.userData)});
+
+let last=performance.now();
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+  for(let k=tw.length-1;k>=0;k--){const o=tw[k];const u=(now-o.t0)/o.ms;if(u>=1){tw.splice(k,1);o.fn(1);o.res()}else o.fn(Math.max(0,u))}
+  inner.position.y=Math.sin(t*2.2)*.05;head.rotation.z=Math.sin(t*1.3)*.05;armL.rotation.z=Math.sin(t*2)*.08;armR.rotation.z=-Math.sin(t*2)*.08;bulb.scale.setScalar(1+Math.sin(t*5)*.12);
+  islands.forEach((g,k)=>{g.position.y=k*1.1+Math.sin(t*.8+k)*.12});
+  if(!tw.length||true){const base=islands[cur].position.y;if(!tw.length)robot.position.y=base}
+  if(props){props.items.forEach((m,k)=>{if(props.kind==='gems'&&m.visible)m.rotation.y=t*1.5+k})}
+  clouds.forEach(c=>{c.position.x+=dt*.5;if(c.position.x>34)c.position.x=-34});
+  for(let k=parts.length-1;k>=0;k--){const o=parts[k];o.life-=dt*1.4;o.v.y-=9*dt;o.m.position.addScaledVector(o.v,dt);o.m.scale.setScalar(Math.max(.01,o.life));if(o.life<=0){scene.remove(o.m);parts.splice(k,1)}}
+  const kk=1-Math.exp(-dt*3);camera.position.lerp(goal.pos,kk);look.lerp(goal.look,kk);camera.lookAt(look);
+  renderer.render(scene,camera)}
+requestAnimationFrame(loop);
+const api={focus,robotTo,enter,leave,setProps,success,fail,done,applyView,onPick:null};
+return api})();
+
+/* ---------- وضعیت بازی ---------- */
+const G={name:'قهرمان',stars:Array(LEVELS.length).fill(0),done:Array(LEVELS.length).fill(false),xp:0,sel:0};
+let S=null;
+const unlocked=i=>i===0||G.done[i-1];
+const starsHtml=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+function hud(){$('xp').textContent='⭐ '+fa(G.xp)}
+function dock(html){const d=$('dock');d.innerHTML=html;d.classList.add('show');d.scrollTop=0;stage.applyView()}
+function hideDock(){$('dock').classList.remove('show');stage.applyView()}
+const KW=/("[^"]*")|\b(def|return|if|elif|else|for|while|in|break|continue|and|or|not|True|False|None|pass)\b|\b(\d+\.?\d*)\b|\b(print|input|int|float|str|len|range|type|max|min|sum|sorted|round|abs|bool)\b(?=\()/g;
+const hl=s=>esc(s).replace(KW,(m,st,kw,n,f)=>st?`<i class="s">${st}</i>`:kw?`<i class="k">${kw}</i>`:n?`<i class="n">${n}</i>`:`<i class="f">${f}</i>`);
+
+function showMap(i){
+  G.sel=i;S=null;stage.leave();stage.focus(i,'map');
+  if(unlocked(i))stage.robotTo(i);
+  renderMap();
+}
+function renderMap(){
+  const i=G.sel,L=LEVELS[i],lock=!unlocked(i),n=G.done.filter(Boolean).length;
+  dock(`<div class="row between"><button class="btn ghost sm" data-a="prev" ${i===0?'disabled':''}>جزیره‌ی قبل</button><div class="mt"><b>${fa(i+1)}. ${L.t}</b><small>${L.topic}</small></div><button class="btn ghost sm" data-a="next" ${i===LEVELS.length-1?'disabled':''}>جزیره‌ی بعد</button></div>
+  <div class="row between"><div class="stars" aria-label="ستاره‌ها">${starsHtml(G.stars[i])}</div><div class="bar" title="پیشرفت"><b style="width:${n/LEVELS.length*100}%"></b></div><small>${fa(n)} از ${fa(LEVELS.length)} جزیره</small></div>
+  <div class="row"><button class="btn" data-a="go" ${lock?'disabled':''}>${lock?'🔒 اول جزیره‌ی قبل را کامل کن':G.done[i]?'بازی دوباره‌ی این جزیره':'ورود به جزیره'}</button><button class="btn ghost" data-a="tv">📺 ویدیوی استاد</button></div>`);
+  stage.focusMap&&0;
+}
+function focusMap(i){}
+async function enterLevel(i){
+  S={i,c:0,h:3,wrong:0,busy:false,pick:null};hideDock();
+  await stage.enter(i);renderIntro();
+}
+function renderIntro(){
+  const L=LEVELS[S.i];
+  dock(`<div class="row between"><h2>${fa(S.i+1)}. ${L.t}</h2><button class="btn ghost sm" data-a="exit">نقشه</button></div>
+  <p class="sub" style="margin:0">${L.story}</p>
+  <div class="tip">${L.tip}</div>
+  <p style="margin:6px 0">ویدیوی تدریس استاد مرضیه آقاعلی برای این جزیره:</p>
+  <div class="vlist">${L.v.map((v,k)=>`<button class="btn ghost sm" data-a="vid" data-k="${k}">▶ ${v[1]}</button>`).join('')}</div>
+  <button class="btn big" data-a="begin">شروع ماموریت (${fa(L.ch.length)} چالش)</button>`);
+}
+function startCh(){
+  const L=LEVELS[S.i],ch=L.ch[S.c];
+  S.wrong=0;S.busy=false;S.pick=null;S.done=false;
+  S.opts=shuffle(ch.o.map((t,k)=>({t,ok:k===ch.a})));
+  stage.setProps(S.i,KINDS[(S.i+S.c)%3]);
+  renderCh();
+}
+function heartsHtml(){return '❤️'.repeat(S.h)+'🤍'.repeat(3-S.h)}
+function renderCh(){
+  const L=LEVELS[S.i],ch=L.ch[S.c];
+  const lines=ch.c.map(line=>{const con=line.startsWith('>>');const txt=con?line.slice(2).trim():line;
+    const html=txt.split('___').map(hl).join(`<button class="slot" id="slot" data-a="slot" aria-label="جای خالی">؟</button>`);
+    return `<div class="ln${con?' con':''}">${con?'<span class="pr">▸ خروجی:</span>':''}${html}</div>`}).join('');
+  dock(`<div class="row between"><div><b>${L.t}</b></div><div class="hearts" id="hr" aria-label="قلب‌ها">${heartsHtml()}</div></div>
+  <div class="row between"><div class="dots">${L.ch.map((_,k)=>`<i class="dot ${k<S.c?'ok':k===S.c?'now':''}"></i>`).join('')}</div><div><button class="btn ghost sm" data-a="vid" data-k="0">📺 ویدیو</button> <button class="btn ghost sm" data-a="exit">نقشه</button></div></div>
+  <p class="q">${esc(ch.q)}</p>
+  <div class="codecard" aria-label="کد پایتون">${lines}</div>
+  <div class="chips" id="chips">${S.opts.map((o,k)=>`<button class="chip" data-a="chip" data-k="${k}" dir="auto">${esc(o.t)}</button>`).join('')}</div>
+  <pre class="out" id="out" dir="ltr"></pre>
+  <div class="msg" id="msg" role="status"></div>
+  <div class="row" id="acts"><button class="btn" data-a="run" id="run" disabled>اجرا ▶</button></div>`);
+}
+const act={
+  start(){G.name=($('nm').value||'').trim()||'قهرمان';$('title').classList.remove('show');showMap(G.done.findIndex(d=>!d)<0?0:G.done.findIndex(d=>!d));SFX.click()},
+  about(){$('title').classList.add('show')},
+  snd(){MUTE=!MUTE;$('snd').textContent=MUTE?'🔇':'🔊'},
+  prev(){showMap(G.sel-1);SFX.click()},
+  next(){showMap(G.sel+1);SFX.click()},
+  go(){enterLevel(G.sel);SFX.click()},
+  tv(){openVid(G.sel,0)},
+  vid(b){openVid(S?S.i:G.sel,+(b.dataset.k||0))},
+  vclose(){$('modal').classList.remove('show');$('vf').src='about:blank'},
+  vsel(b){openVid(+b.dataset.l,+b.dataset.k)},
+  exit(){showMap(S?S.i:G.sel)},
+  begin(){startCh()},
+  slot(){if(S.busy||S.done)return;S.pick=null;updPick()},
+  chip(b){if(S.busy||S.done)return;S.pick=+b.dataset.k;updPick();SFX.click()},
+  run(){runCh()},
+  nextch(){S.c++;startCh()},
+  finish(){finishLevel()},
+  retry(){S.c=0;S.h=3;startCh()},
+  replay(){G.done=G.done.map(()=>false);G.stars=G.stars.map(()=>0);G.xp=0;hud();$('end').classList.remove('show');location.reload()},
+  tomap(){$('end').classList.remove('show');showMap(LEVELS.length-1)}
+};
+function updPick(){
+  const sl=$('slot');if(!sl)return;const o=S.pick==null?null:S.opts[S.pick];
+  sl.textContent=o?o.t:'؟';sl.classList.toggle('has',!!o);sl.className='slot'+(o?' has':'');
+  document.querySelectorAll('.chip').forEach((c,k)=>c.classList.toggle('on',k===S.pick));
+  $('run').disabled=S.pick==null;
+}
+async function runCh(){
+  if(S.busy||S.pick==null)return;S.busy=true;$('run').disabled=true;
+  const L=LEVELS[S.i],ch=L.ch[S.c],o=S.opts[S.pick],sl=$('slot'),msg=$('msg'),out=$('out');
+  document.querySelectorAll('.chip').forEach(c=>c.disabled=true);
+  if(o.ok){
+    sl.classList.add('good');S.done=true;
+    if(ch.out){out.textContent=ch.out;out.classList.add('show')}
+    msg.textContent='درست بود! پایی ماموریت را انجام می‌دهد…';
+    const gain=S.wrong===0?100:S.wrong===1?60:30;G.xp+=gain;hud();
+    await stage.success();
+    msg.textContent=`آفرین! ${fa(gain)} امتیاز گرفتی.`;
+    const last=S.c===L.ch.length-1;
+    $('acts').innerHTML=`<button class="btn" data-a="${last?'finish':'nextch'}">${last?'پایان جزیره':'چالش بعدی'}</button><button class="btn ghost" data-a="vid" data-k="0">📺 مرور ویدیو</button>`;
+  }else{
+    sl.classList.add('bad');S.wrong++;S.h--;$('hr').textContent=heartsHtml();SFX.bad();
+    const tip=`<div class="tip" style="margin:4px 0">${L.tip}</div>`;
+    msg.textContent='این گزینه با هدف ماموریت نمی‌خواند. یادآوری را بخوان و دوباره فکر کن.';
+    await stage.fail();
+    if(S.h<=0){
+      dock(`<h2>انرژی پایی تمام شد</h2><p>اشکالی ندارد. اول ویدیوی این مبحث را ببین، بعد دوباره امتحان کن.</p>${tip}<div class="row"><button class="btn" data-a="retry">شروع دوباره‌ی جزیره</button><button class="btn ghost" data-a="vid" data-k="0">📺 ویدیو</button><button class="btn ghost" data-a="exit">نقشه</button></div>`);
+      return}
+    S.busy=false;S.pick=null;updPick();document.querySelectorAll('.chip').forEach(c=>c.disabled=false);
+    msg.innerHTML='';msg.insertAdjacentHTML('beforeend',tip);
+    if(S.wrong>=2)msg.insertAdjacentHTML('beforeend','<button class="btn ghost sm" data-a="vid" data-k="0">📺 ویدیوی کمکی استاد مرضیه</button>');
+  }
+}
+function finishLevel(){
+  const i=S.i,L=LEVELS[i],stars=Math.max(1,S.h);G.stars[i]=Math.max(G.stars[i],stars);G.done[i]=true;
+  const bonus=stars*50;G.xp+=bonus;hud();stage.done(i);SFX.win();
+  const allDone=G.done.every(Boolean);
+  dock(`<div style="text-align:center"><h2>جزیره فتح شد!</h2><div class="stars">${starsHtml(stars)}</div><p>نشان «${L.t}» را گرفتی و ${fa(bonus)} امتیاز جایزه بردی.</p></div>
+  <div class="row" style="justify-content:center">${allDone?'<button class="btn" data-a="theend">دریافت گواهی قهرمانی</button>':'<button class="btn" data-a="nextmap">رفتن به جزیره‌ی بعد</button>'}<button class="btn ghost" data-a="exit">نقشه</button></div>`);
+}
+act.nextmap=()=>showMap(Math.min(S.i+1,LEVELS.length-1));
+act.theend=()=>renderEnd();
+function renderEnd(){
+  hideDock();const tot=G.stars.reduce((a,b)=>a+b,0);
+  $('endcard').innerHTML=`<div class="cert"><h1>گواهی قهرمانی پایتون</h1><p class="sub">این گواهی به</p><h2 style="font-size:28px;color:var(--sun)">${esc(G.name)}</h2>
+  <p>برای عبور از هر ${fa(LEVELS.length)} جزیره‌ی کد و رسیدن به قله‌ی بازی‌ساز اهدا می‌شود.</p>
+  <div class="stars">${fa(tot)} از ${fa(LEVELS.length*3)} ستاره</div><p>مجموع امتیاز: ${fa(G.xp)}</p>
+  <p class="sub" style="margin:10px 0 0">طراح بازی: مرضیه آقاعلی<br>درس طراح سایت، پایه یازدهم | آموزش برنامه‌نویسی پایتون</p></div>
+  <div class="row" style="justify-content:center"><button class="btn" data-a="tomap">بازگشت به نقشه</button><button class="btn ghost" data-a="replay">بازی از اول</button><a class="btn ghost" style="text-decoration:none;display:inline-flex;align-items:center" href="https://www.aparat.com/tarah_site" target="_blank" rel="noopener">ویدیوهای استاد</a></div>`;
+  $('end').classList.add('show');SFX.win();
+}
+function openVid(li,k){
+  const L=LEVELS[li],v=L.v[k];$('mt').textContent=`${fa(li+1)}. ${L.t}: ${v[1]}`;
+  $('vf').src=VID(v[0]);$('vlink').href='https://www.aparat.com/v/'+v[0];
+  $('vtabs').innerHTML=L.v.length>1?L.v.map((x,j)=>`<button class="btn ${j===k?'':'ghost'} sm" data-a="vsel" data-l="${li}" data-k="${j}">${x[1]}</button>`).join(''):'';
+  $('modal').classList.add('show');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=act[b.dataset.a];if(f)f(b)});
+stage.onPick=u=>{if(!$('title').classList.contains('show')&&!$('end').classList.contains('show')){if(u.kind==='tv')openVid(u.i,0);else if(u.kind==='island'&&!S&&u.i!==G.sel){showMap(u.i);SFX.click()}}};
+hud();
+</script>
+</body>
+</html>
